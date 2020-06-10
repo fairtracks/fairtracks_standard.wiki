@@ -1,4 +1,4 @@
-For documentation  of core ideas, here are the four different scenarios considered during modelling:
+For documentation  of core ideas, here are the five different scenarios considered during modelling:
 
 1. Track Hub submitted and registered in Track Hub Registry, containing FAIRtracks-annotated metadata in a payload in parallel with current trackDb metadata format (which we hope to integrate closer later). In the FAIRtracks model:
     1. the **document** then refers to the FAIRtracks JSON payload that is part of the complete submission
@@ -24,7 +24,19 @@ For documentation  of core ideas, here are the four different scenarios consider
     5. **collection->source_repo_url** is URL to the IHEC Portal
     6. **track->orig_coll_ref** should not be used.
 
-4. Several GSuites of tracks, set together as Mix-tapes of other GSuites downloaded using TrackFind client. GSuite is imported using to-be-developed GSuite-to-FAIRtracks converter:
+4. Conversion of the GWAS Catalog using custom script. Each GWAS study gets is own study object, and one experiment object (or more if there is metadata about that, somehow). The Experiment object is a computational experiment of type GWAS. If info about lab experiment is available, add that to derived_from. If sample info is present, create relevant Sample objects, if not, just a single Sample object for each study. One GTrack file is created with the variants for each experiment, later collected in a BTrack file, available by URL somehow.
+
+In the HyperBrowser, we should implement a tool that merges 
+    1. the **document** refers to the FAIRtracks file containing the output of the GWAS Catalog conversion
+    2. **doc_info->derived_from** is the endpoint URLs used to fetch the GWAS Catalog
+    3. One **collection** object: "GWAS Catalog"
+    4. **collection->local_id** could be anything, as the source repo is the collection (GWAS Catalog)
+    5. **collection->source_repo_url** is URL to the GWAS Catalog
+    6. **track->orig_coll_ref** should not be used.
+
+Additional idea for GWAS. Create a HB tool that takes a GSuite and merges tracks into larger ones if the value is equal for some metadata field. Then, an aggregated experiment should be created, with aggregated_from set to the array of previous experiment->global_id values. No Sample object. GSuite and underlying merged tracks should be output.
+
+5. Several GSuites of tracks, set together as Mix-tapes of other GSuites downloaded using TrackFind client. GSuite is imported using to-be-developed GSuite-to-FAIRtracks converter:
     1. the **document** refers to the FAIRtracks file created by the converter
     2. **doc_info->derived_from** is an array of global_ids for all documents that were queried. Should be available in the GSuite in the doc_info->global_id column. E.g. Global_id for the "IHEC" document (from example 3).
     3. Multiple **collection** object, one for each GSuite, named using Galaxy name/filename
